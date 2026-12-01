@@ -243,14 +243,217 @@ public class ConsoleMenu {
     }
 
     private void modifyAssignment() {
-        System.out.println("Modify / remove an assignment: not implemented yet (planned for V3).");
+        if (!ensureTimetableReady()) {
+            return;
+        }
+        System.out.println();
+        System.out.println("=== MODIFY / REMOVE AN ASSIGNMENT ===");
+        System.out.println("Current sessions:");
+        for (Session s : timetable.getSessions()) {
+            if (s.isScheduled()) {
+                System.out.printf("  %-10s (Year %d, %d h, %d students) -> %s, Room %s%n",
+                        s.getName(), s.getCourse().getYear(), s.getHours(),
+                        s.getCourse().getStudents(), s.getSlot(), s.getRoom().getRoomId());
+            } else {
+                System.out.printf("  %-10s (Year %d, %d h, %d students) -> [UNSCHEDULED]%n",
+                        s.getName(), s.getCourse().getYear(), s.getHours(),
+                        s.getCourse().getStudents());
+            }
+        }
+
+        System.out.println();
+        System.out.print("Enter session name (e.g. SENG201-T) or 0 to cancel: ");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
+        String sessionInput = scanner.nextLine().trim();
+        if (sessionInput.isEmpty() || sessionInput.equals("0")) {
+            return;
+        }
+
+        Session target = timetable.findSession(sessionInput);
+        if (target == null) {
+            System.out.println("Session \"" + sessionInput + "\" not found.");
+            waitForEnter();
+            return;
+        }
+
+        System.out.println();
+        System.out.println("Selected: " + target.getName() + " - " + target.getCourse().getTitle()
+                + " (" + target.getHours() + " h, " + target.getCourse().getStudents()
+                + " students, Instructor: " + target.getCourse().getInstructor().getName() + ")");
+        if (target.isScheduled()) {
+            System.out.println("Current assignment: " + target.getSlot() + ", Room " + target.getRoom().getRoomId());
+        } else {
+            System.out.println("Current assignment: UNSCHEDULED");
+        }
+        System.out.println("  1. Move / assign to a new day, start time and room");
+        System.out.println("  2. Remove assignment");
+        System.out.println("  0. Cancel");
+        System.out.print("Select an action: ");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
+        String action = scanner.nextLine().trim();
+
+        ConstraintChecker checker = new ConstraintChecker(timetable, loader.getRequests());
+
+        if (action.equals("2")) {
+            if (!target.isScheduled()) {
+                System.out.println(target.getName() + " is already unscheduled.");
+            } else {
+                target.markUnscheduled(ProblemType.CONSTRAINT, "Assignment removed manually by coordinator");
+                refreshTimetableWarnings(checker);
+                System.out.println("[OK] Assignment removed. " + target.getName() + " is now listed as unscheduled.");
+            }
+            waitForEnter();
+            return;
+        }
+
+        if (!action.equals("1")) {
+            if (!action.equals("0")) {
+                System.out.println("Invalid action \"" + action + "\".");
+            }
+            return;
+        }
+
+        System.out.println();
+        System.out.println("Available rooms:");
+        for (Room room : loader.getRooms().values()) {
+            System.out.println("  " + room);
+        }
+
+        System.out.print("Enter new day (Mon, Tue, Wed, Thu, Fri): ");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
+        String dayInput = scanner.nextLine().trim();
+        int dayIdx = parseDayInput(dayInput);
+        if (dayIdx < 0) {
+            System.out.println("Invalid day \"" + dayInput + "\". Please enter Mon, Tue, Wed, Thu, or Fri.");
+            waitForEnter();
+            return;
+        }
+
+        System.out.print("Enter start hour (9-16): ");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
+        String hourInput = scanner.nextLine().trim();
+        int startHour = parseHourInput(hourInput);
+        if (startHour < 0) {
+            System.out.println("Invalid start hour \"" + hourInput + "\". Please enter a whole number (e.g. 9 or 13).");
+            waitForEnter();
+            return;
+        }
+
+        System.out.print("Enter room ID: ");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
+        String roomInput = scanner.nextLine().trim();
+        Room targetRoom = findRoomIgnoreCase(roomInput);
+        if (targetRoom == null) {
+            System.out.println("Room \"" + roomInput + "\" not found.");
+            waitForEnter();
+            return;
+        }
+
+        TimeSlot newSlot = new TimeSlot(dayIdx, startHour, target.getHours());
+        ArrayList<String> hardViolations = checker.checkHard(target, newSlot, targetRoom);
+        if (!hardViolations.isEmpty()) {
+            System.out.println();
+            System.out.println("Change rejected. Hard-constraint violation(s):");
+            for (String v : hardViolations) {
+                System.out.println("  [X] " + v);
+            }
+            waitForEnter();
+            return;
+        }
+
+        ArrayList<String> softWarnings = checker.checkSoft(target, newSlot);
+        String prefRoomWarning = checker.checkPreferredRoom(target, targetRoom);
+        if (prefRoomWarning != null) {
+            softWarnings.add(prefRoomWarning);
+        }
+
+        if (!softWarnings.isEmpty()) {
+            System.out.println();
+            System.out.println("Soft-constraint warning(s):");
+            for (String w : softWarnings) {
+                System.out.println("  [!] " + w);
+            }
+            System.out.print("Apply the change anyway? (y/n): ");
+            if (!scanner.hasNextLine()) {
+                return;
+            }
+            String confirm = scanner.nextLine().trim();
+            if (!confirm.equalsIgnoreCase("y") && !confirm.equalsIgnoreCase("yes")) {
+                System.out.println("Change cancelled.");
+                waitForEnter();
+                return;
+            }
+        }
+
+        target.assign(newSlot, targetRoom);
+        refreshTimetableWarnings(checker);
+        System.out.println("[OK] " + target.getName() + " assigned to " + newSlot + ", Room " + targetRoom.getRoomId());
+        waitForEnter();
+    }
+
+    private void refreshTimetableWarnings(ConstraintChecker checker) {
+        timetable.getWarnings().clear();
+        for (Session s : timetable.getScheduled()) {
+            ArrayList<String> softWarnings = checker.checkSoft(s, s.getSlot());
+            String prefRoomWarning = checker.checkPreferredRoom(s, s.getRoom());
+            if (prefRoomWarning != null) {
+                softWarnings.add(prefRoomWarning);
+            }
+            for (String w : softWarnings) {
+                if (!timetable.getWarnings().contains(w)) {
+                    timetable.addWarning(w);
+                }
+            }
+        }
+    }
+
+    private int parseDayInput(String input) {
+        String[] fullNames = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"};
+        for (int i = 0; i < TimeSlot.DAY_NAMES.length; i++) {
+            if (TimeSlot.DAY_NAMES[i].equalsIgnoreCase(input)
+                    || fullNames[i].equalsIgnoreCase(input)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private int parseHourInput(String input) {
+        String normalized = input.trim();
+        if (normalized.endsWith(":00")) {
+            normalized = normalized.substring(0, normalized.length() - 3);
+        }
+        try {
+            return Integer.parseInt(normalized);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private Room findRoomIgnoreCase(String roomId) {
+        for (Room room : loader.getRooms().values()) {
+            if (room.getRoomId().equalsIgnoreCase(roomId)) {
+                return room;
+            }
+        }
+        return null;
     }
 
     private void classroomRequest() {
-        System.out.println("Generate classroom request email: not implemented yet (planned for V3).");
+        System.out.println("Generate classroom request email: not implemented yet (planned for V4).");
     }
 
     private void saveToFile() {
-        System.out.println("Save timetable to file: not implemented yet (planned for V3).");
+        System.out.println("Save timetable to file: not implemented yet (planned for V4).");
     }
 }

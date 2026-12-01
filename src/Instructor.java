@@ -48,7 +48,15 @@ public class Instructor {
     }
 
     public boolean prefers(TimeSlot slot) {
-        // TODO: planned for V3 (Code v5)
+        if (slot == null) {
+            return false;
+        }
+        if ("MORNING".equalsIgnoreCase(preferredTime)) {
+            return slot.getEndHour() <= 13;
+        }
+        if ("AFTERNOON".equalsIgnoreCase(preferredTime)) {
+            return slot.getStartHour() >= 13;
+        }
         return true;
     }
 
