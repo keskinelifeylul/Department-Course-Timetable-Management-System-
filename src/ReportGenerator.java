@@ -128,7 +128,7 @@ public class ReportGenerator {
             }
             System.out.println();
             if (hasNoRoom) {
-                System.out.println("-> Sessions marked NO ROOM require a classroom request email (option 7, planned for V3).");
+                System.out.println("-> Sessions marked NO ROOM require a classroom request email (option 7, planned for V4).");
             }
             if (hasConstraint) {
                 System.out.println("-> Sessions marked CONSTRAINT must be resolved by the coordinator.");
@@ -157,17 +157,17 @@ public class ReportGenerator {
     }
 
     public String createEmailDraft(Session s, TimeSlot slot) {
-        // TODO: planned for V3 (Code v6)
+        // TODO: planned for V4 (Code v6)
         return "";
     }
 
     public boolean saveTimetable(String path) {
-        // TODO: planned for V3 (Code v6)
+        // TODO: planned for V4 (Code v6)
         return false;
     }
 
     public boolean saveText(String path, String text) {
-        // TODO: planned for V3 (Code v6)
+        // TODO: planned for V4 (Code v6)
         return false;
     }
 }
