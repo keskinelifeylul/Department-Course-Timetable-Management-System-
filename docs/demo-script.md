@@ -49,7 +49,7 @@ This exact command sequence demonstrates a **pure `HC-02` room conflict**, rejec
 - **Inputs:** `5`, *(Enter)*; then `7`, `2`, `y`, *(Enter)*; then `8`, *(Enter)*; then `0`.
 - **What to say:**
   - In Option `5`, point out the separation between `NO ROOM` (`SENG101-L`, `SENG201-L`) and `CONSTRAINT` (`SENG305-T`). Only `NO ROOM` sessions qualify for a classroom request.
-  - In Option `7`, select `2` (`SENG201-L`, 55 students, Laboratory). Show the automatically suggested time (first slot where both Year 2 and Dr. Demir are free), the formal email draft to the Student Affairs Office, and confirm `y` to save `output/classroom_request_SENG201.txt` (no email is sent).
+  - In Option `7`, select `2` (`SENG201-L`, 55 students, Laboratory). Show the automatically suggested time — **`Wednesday 09:00-11:00`** (dynamically updated after moving `SENG201-T` to `Tue 14:00-17:00` so the lab still follows its theory under `SC-01`; before the move it is `Monday 15:00-17:00`) — the formal email draft to the Student Affairs Office, and confirm `y` to save `output/classroom_request_SENG201.txt` (no email is sent).
   - Run Option `8` to save `output/timetable.txt` and `output/timetable.csv`, then Option `0` to exit cleanly.
 
 ### 4:30 – 5:00 | Quick Wrap-Up (Optional Clean Run)
