@@ -1,0 +1,18 @@
+Subject: Classroom Request - SENG101
+
+Dear Student Affairs Office,
+
+We are preparing the department course timetable for the upcoming semester.
+A suitable room could not be assigned for the following session:
+
+Course: SENG101 - Introduction to Software Engineering (Laboratory)
+Session: SENG101-L (2 hours)
+Number of Students: 70
+Required Room Type: Laboratory
+Preferred Time: Monday, 12:00-14:00
+
+We kindly request your assistance in identifying an available room
+that meets these requirements.
+
+Best regards,
+Department Timetable Coordinator

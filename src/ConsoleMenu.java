@@ -3,6 +3,8 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 public class ConsoleMenu {
+    private static final String OUTPUT_DIR = "output";
+
     private Scanner scanner;
     private String dataDir;
     private DataLoader loader;
@@ -449,11 +451,106 @@ public class ConsoleMenu {
         return null;
     }
 
+    /** Option 7 / Screen 7: classroom request email for a NO ROOM session (FR-07, FR-24, FR-26). */
     private void classroomRequest() {
-        System.out.println("Generate classroom request email: not implemented yet (planned for V4).");
+        if (!ensureTimetableReady()) {
+            return;
+        }
+        System.out.println();
+        System.out.println("=== CLASSROOM REQUEST ===");
+
+        // Only NO ROOM sessions lead to a classroom request (CONSTRAINT problems do not).
+        ArrayList<Session> noRoom = new ArrayList<>();
+        for (Session s : timetable.getUnscheduled()) {
+            if (s.getProblemType() == ProblemType.NO_ROOM) {
+                noRoom.add(s);
+            }
+        }
+        if (noRoom.isEmpty()) {
+            System.out.println("There are no sessions without a suitable room. No classroom request is needed.");
+            waitForEnter();
+            return;
+        }
+
+        System.out.println("Sessions without a suitable room:");
+        for (int i = 0; i < noRoom.size(); i++) {
+            Session s = noRoom.get(i);
+            String roomType = (s.getRequiredRoomType() == RoomType.LABORATORY) ? "Laboratory" : "Classroom";
+            System.out.printf("  %d. %-10s (Year %d, %d students, %s, %d h)%n",
+                    i + 1, s.getName(), s.getCourse().getYear(), s.getCourse().getStudents(),
+                    roomType, s.getHours());
+        }
+        System.out.print("Select a session (1-" + noRoom.size() + ", 0 to cancel): ");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
+        String input = scanner.nextLine().trim();
+        int choice;
+        try {
+            choice = Integer.parseInt(input);
+        } catch (NumberFormatException e) {
+            choice = -1;
+        }
+        if (choice == 0) {
+            return;
+        }
+        if (choice < 1 || choice > noRoom.size()) {
+            System.out.println("Invalid selection \"" + input + "\". Please enter a number from 1 to " + noRoom.size() + ".");
+            waitForEnter();
+            return;
+        }
+
+        Session selected = noRoom.get(choice - 1);
+        TimeSlot suggested = scheduler.suggestSlot(selected);
+        if (suggested != null) {
+            System.out.println("Suggested time (year group and instructor both free): "
+                    + suggested.getFullDayName() + " " + suggested.formatHours());
+        } else {
+            System.out.println("No time found where the year group and the instructor are both free.");
+        }
+
+        String email = reports.createEmailDraft(selected, suggested);
+        System.out.println();
+        System.out.println("------------------- EMAIL DRAFT -------------------");
+        System.out.print(email);
+        System.out.println("---------------------------------------------------");
+        System.out.print("Save this email to a file? (y/n): ");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
+        String confirm = scanner.nextLine().trim();
+        if (confirm.equalsIgnoreCase("y") || confirm.equalsIgnoreCase("yes")) {
+            String path = OUTPUT_DIR + "/classroom_request_" + selected.getCourse().getCode() + ".txt";
+            if (reports.saveText(path, email)) {
+                System.out.println("Saved to " + path);
+            } else {
+                System.out.println("Error: could not write " + path);
+            }
+        } else {
+            System.out.println("Email not saved.");
+        }
+        waitForEnter();
     }
 
+    /** Option 8: save the timetable as text and CSV (FR-08). */
     private void saveToFile() {
-        System.out.println("Save timetable to file: not implemented yet (planned for V4).");
+        if (!ensureTimetableReady()) {
+            return;
+        }
+        System.out.println();
+        System.out.println("=== SAVE TIMETABLE TO FILE ===");
+        String txtPath = OUTPUT_DIR + "/timetable.txt";
+        String csvPath = OUTPUT_DIR + "/timetable.csv";
+        if (reports.saveTimetable(txtPath)) {
+            System.out.println("Saved all year-group timetables to " + txtPath);
+        } else {
+            System.out.println("Error: could not write " + txtPath);
+        }
+        if (reports.saveTimetableCsv(csvPath)) {
+            System.out.println("Saved session list to " + csvPath);
+        } else {
+            System.out.println("Error: could not write " + csvPath);
+        }
+        waitForEnter();
     }
 }

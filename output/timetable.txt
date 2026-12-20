@@ -1,0 +1,112 @@
+==================================================
+  DEPARTMENT COURSE TIMETABLE MANAGEMENT SYSTEM
+  Generated timetable (all year groups)
+==================================================
+
+=== WEEKLY TIMETABLE - YEAR 1 ===
++-------------+----------------+----------------+----------------+----------------+----------------+
+| Time        | Monday         | Tuesday        | Wednesday      | Thursday       | Friday         |
++-------------+----------------+----------------+----------------+----------------+----------------+
+| 09:00-10:00 | SENG101-T A101 |                |                |                |                |
+| 10:00-11:00 | SENG101-T A101 |                |                |                |                |
+| 11:00-12:00 | SENG101-T A101 |                |                |                |                |
+| 12:00-13:00 |                |                |                |                |                |
+| 13:00-14:00 |                |                |                |                |                |
+| 14:00-15:00 |                |                |                |                |                |
+| 15:00-16:00 |                |                |                |                |                |
+| 16:00-17:00 |                |                |                |                |                |
++-------------+----------------+----------------+----------------+----------------+----------------+
+T = Theory, L = Laboratory
+
+Session details:
+  SENG101-T  Introduction to Software Engineering Dr. Kaya       Mon 09:00-12:00  A101
+
+Not scheduled for Year 1 (see option 5):
+  SENG101-L  (2 h, 70 students) [NO ROOM] HC-05: no laboratory with capacity >= 70
+
+=== WEEKLY TIMETABLE - YEAR 2 ===
++-------------+----------------+----------------+----------------+----------------+----------------+
+| Time        | Monday         | Tuesday        | Wednesday      | Thursday       | Friday         |
++-------------+----------------+----------------+----------------+----------------+----------------+
+| 09:00-10:00 |                | SENG203-T A102 |                |                |                |
+| 10:00-11:00 |                | SENG203-T A102 |                |                |                |
+| 11:00-12:00 |                | SENG203-T A102 |                |                |                |
+| 12:00-13:00 | SENG201-T A101 |                |                |                |                |
+| 13:00-14:00 | SENG201-T A101 |                |                |                |                |
+| 14:00-15:00 | SENG201-T A101 |                |                |                |                |
+| 15:00-16:00 | SENG203-L B202 |                |                |                |                |
+| 16:00-17:00 | SENG203-L B202 |                |                |                |                |
++-------------+----------------+----------------+----------------+----------------+----------------+
+T = Theory, L = Laboratory
+
+Session details:
+  SENG201-T  Object-Oriented Programming          Dr. Demir      Mon 12:00-15:00  A101
+  SENG203-T  Data Structures                      Dr. Kaya       Tue 09:00-12:00  A102
+  SENG203-L  Data Structures                      Dr. Kaya       Mon 15:00-17:00  B202
+
+Not scheduled for Year 2 (see option 5):
+  SENG201-L  (2 h, 55 students) [NO ROOM] HC-05: no laboratory with capacity >= 55
+
+=== WEEKLY TIMETABLE - YEAR 3 ===
++-------------+----------------+----------------+----------------+----------------+----------------+
+| Time        | Monday         | Tuesday        | Wednesday      | Thursday       | Friday         |
++-------------+----------------+----------------+----------------+----------------+----------------+
+| 09:00-10:00 |                |                |                |                |                |
+| 10:00-11:00 |                |                |                |                |                |
+| 11:00-12:00 |                |                |                |                |                |
+| 12:00-13:00 |                |                |                |                |                |
+| 13:00-14:00 |                |                | SENG301-T A101 |                |                |
+| 14:00-15:00 |                |                | SENG301-T A101 |                |                |
+| 15:00-16:00 |                |                | SENG301-T A101 |                |                |
+| 16:00-17:00 |                |                |                |                |                |
++-------------+----------------+----------------+----------------+----------------+----------------+
+T = Theory, L = Laboratory
+
+Session details:
+  SENG301-T  Software Architecture                Dr. Yildiz     Wed 13:00-16:00  A101
+
+Not scheduled for Year 3 (see option 5):
+  SENG305-T  (3 h, 40 students) [CONSTRAINT] Fixed time Fri 09:00-12:00 violates HC-07 Instructor availability: Dr. Sahin is unavailable on Friday
+
+=== WEEKLY TIMETABLE - YEAR 4 ===
++-------------+----------------+----------------+----------------+----------------+----------------+
+| Time        | Monday         | Tuesday        | Wednesday      | Thursday       | Friday         |
++-------------+----------------+----------------+----------------+----------------+----------------+
+| 09:00-10:00 | SENG401-T A102 |                |                |                |                |
+| 10:00-11:00 | SENG401-T A102 |                |                |                |                |
+| 11:00-12:00 | SENG401-L B202 |                |                |                |                |
+| 12:00-13:00 | SENG401-L B202 |                |                |                |                |
+| 13:00-14:00 |                |                |                |                |                |
+| 14:00-15:00 |                |                |                |                |                |
+| 15:00-16:00 |                |                |                |                |                |
+| 16:00-17:00 |                |                |                |                |                |
++-------------+----------------+----------------+----------------+----------------+----------------+
+T = Theory, L = Laboratory
+
+Session details:
+  SENG401-T  Software Project Management          Dr. Aksoy      Mon 09:00-11:00  A102
+  SENG401-L  Software Project Management          Dr. Aksoy      Mon 11:00-13:00  B202
+
+=== ALL SCHEDULED SESSIONS ===
+Session    Course Title                         Year  Instructor     Day & Time       Room  
+--------------------------------------------------------------------------------------------
+SENG101-T  Introduction to Software Engineering 1     Dr. Kaya       Mon 09:00-12:00  A101  
+SENG201-T  Object-Oriented Programming          2     Dr. Demir      Mon 12:00-15:00  A101  
+SENG203-T  Data Structures                      2     Dr. Kaya       Tue 09:00-12:00  A102  
+SENG203-L  Data Structures                      2     Dr. Kaya       Mon 15:00-17:00  B202  
+SENG301-T  Software Architecture                3     Dr. Yildiz     Wed 13:00-16:00  A101  
+SENG401-T  Software Project Management          4     Dr. Aksoy      Mon 09:00-11:00  A102  
+SENG401-L  Software Project Management          4     Dr. Aksoy      Mon 11:00-13:00  B202  
+
+=== UNSCHEDULED SESSIONS ===
+#   Session    Year  Hours  Students  Problem type  Reason
+--------------------------------------------------------------------------------------------
+1   SENG101-L  1     2      70        NO ROOM       HC-05: no laboratory with capacity >= 70
+2   SENG201-L  2     2      55        NO ROOM       HC-05: no laboratory with capacity >= 55
+3   SENG305-T  3     3      40        CONSTRAINT    Fixed time Fri 09:00-12:00 violates HC-07 Instructor availability: Dr. Sahin is unavailable on Friday
+
+-> Sessions marked NO ROOM can be solved with a classroom request (option 7).
+-> Sessions marked CONSTRAINT must be resolved by the coordinator (change the request or contact the instructor).
+
+=== SOFT-CONSTRAINT WARNINGS ===
+No soft-constraint warnings.

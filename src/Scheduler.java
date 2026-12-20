@@ -387,4 +387,22 @@ public class Scheduler {
     public ArrayList<String> getLog() {
         return log;
     }
+
+    /**
+     * Suggests a time for a classroom request (FR-26): the first candidate slot
+     * (preferred slots first) in which the year group and the instructor are both free,
+     * i.e. all time-related hard constraints (HC-01, HC-03, HC-04, HC-07, HC-08) hold.
+     * Returns null if no such slot exists.
+     */
+    public TimeSlot suggestSlot(Session s) {
+        if (s == null) {
+            return null;
+        }
+        for (TimeSlot slot : buildCandidateSlots(s)) {
+            if (checker.checkSlot(s, slot).isEmpty()) {
+                return slot;
+            }
+        }
+        return null;
+    }
 }

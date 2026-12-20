@@ -1,5 +1,6 @@
 public class TimeSlot {
     public static final String[] DAY_NAMES = {"Mon", "Tue", "Wed", "Thu", "Fri"};
+    public static final String[] FULL_DAY_NAMES = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"};
     public static final int FIRST_HOUR = 9;
     public static final int LAST_HOUR = 17;
 
@@ -27,6 +28,19 @@ public class TimeSlot {
 
     public int getEndHour() {
         return startHour + length;
+    }
+
+    /** Full day name, e.g. "Tuesday" (used in emails and saved files). */
+    public String getFullDayName() {
+        if (day >= 0 && day < FULL_DAY_NAMES.length) {
+            return FULL_DAY_NAMES[day];
+        }
+        return "Day" + day;
+    }
+
+    /** Hour range only, e.g. "13:00-15:00". */
+    public String formatHours() {
+        return String.format("%02d:00-%02d:00", startHour, getEndHour());
     }
 
     public boolean overlaps(TimeSlot other) {

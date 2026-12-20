@@ -13,23 +13,55 @@ public class ConstraintChecker {
         this.requests = requests;
     }
 
+    /**
+     * THE shared hard-constraint check (HC-01 .. HC-09).
+     * Used by the automatic Scheduler AND by manual modification (menu option 6),
+     * so both paths always apply exactly the same rules.
+     * Returns an empty list when the placement is valid.
+     */
     public ArrayList<String> checkHard(Session s, TimeSlot slot, Room r) {
         ArrayList<String> violations = new ArrayList<>();
         if (s == null || slot == null || r == null) {
             return violations;
         }
+        violations.addAll(checkSlot(s, slot));
+        violations.addAll(checkRoom(s, slot, r));
+        return violations;
+    }
 
+    /**
+     * Time-related hard constraints. They depend only on the time slot, not on the room:
+     * HC-04 working hours, HC-01 instructor conflict, HC-03 year-group conflict,
+     * HC-07 instructor availability, HC-08 mandatory fixed time.
+     */
+    public ArrayList<String> checkSlot(Session s, TimeSlot slot) {
+        ArrayList<String> violations = new ArrayList<>();
+        if (s == null || slot == null) {
+            return violations;
+        }
         addIfViolation(violations, checkWorkingHours(s, slot));
-        addIfViolation(violations, checkRoomType(s, r));
-        addIfViolation(violations, checkRoomCapacity(s, r));
         addIfViolation(violations, checkInstructorConflict(s, slot));
-        addIfViolation(violations, checkRoomConflict(s, slot, r));
         addIfViolation(violations, checkYearGroupConflict(s, slot));
         addIfViolation(violations, checkInstructorAvailability(s, slot));
         addIfViolation(violations, checkFixedTime(s, slot));
-        addIfViolation(violations, checkSpecificRoom(s, r));
-        addIfViolation(violations, checkRoomAvailability(slot, r));
+        return violations;
+    }
 
+    /**
+     * Room-related hard constraints for one room at one time slot:
+     * HC-06 room type, HC-05 capacity, HC-02 room conflict,
+     * HC-09 room availability, HC-08 mandatory specific room.
+     */
+    public ArrayList<String> checkRoom(Session s, TimeSlot slot, Room r) {
+        ArrayList<String> violations = new ArrayList<>();
+        if (s == null || slot == null || r == null) {
+            return violations;
+        }
+        addIfViolation(violations, checkRoomType(s, r));
+        addIfViolation(violations, checkRoomCapacity(s, r));
+        addIfViolation(violations, checkRoomConflict(s, slot, r));
+        addIfViolation(violations, checkRoomAvailability(slot, r));
+        addIfViolation(violations, checkSpecificRoom(s, r));
         return violations;
     }
 
