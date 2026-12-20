@@ -1,0 +1,3 @@
+# Keep shell scripts LF on all platforms so ./run.sh works on Linux/macOS/Git Bash
+*.sh text eol=lf
+*.bat text eol=crlf

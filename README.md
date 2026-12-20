@@ -86,10 +86,8 @@ Pass a data directory path as the first argument:
 │   │   └── SRS-final.md
 │   ├── design/
 │   │   ├── SDD-v2.md
-│   │   ├── SDD-final.md                                           # Includes Mermaid UML class diagram & flowchart
-│   │   ├── algorithm-pseudocode.md
-│   │   ├── class_diagram.dot / .png
-│   │   └── flowchart.dot / .png
+│   │   ├── SDD-final.md                                           # Single source of truth: Mermaid UML class diagram & flowchart
+│   │   └── algorithm-pseudocode.md
 │   ├── testing/
 │   │   └── Test-Results.md                                        # Real test runs for all 14 assignment scenarios
 │   ├── algorithm-explanation.md                                   # Plain-language walkthrough + hand-traced example
