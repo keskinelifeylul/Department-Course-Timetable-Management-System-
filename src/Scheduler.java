@@ -24,9 +24,11 @@ public class Scheduler {
         log.clear();
 
         // Step 1/2: Process mandatory fixed-time requests first (FR-14, HC-08)
+        log.add("Step 1/2: Processing fixed-time requests...");
         scheduleFixedSessions();
 
         // Step 2/2: Schedule remaining sessions in greedy order
+        log.add("Step 2/2: Scheduling remaining sessions...");
         ArrayList<Session> ordered = sortSessions();
         for (Session s : ordered) {
             if (s.isScheduled() || s.getProblemType() != null) {
@@ -51,14 +53,14 @@ public class Scheduler {
                             String reason = "HC-05: no " + kind + " with capacity >= "
                                     + s.getCourse().getStudents();
                             s.markUnscheduled(ProblemType.NO_ROOM, reason);
-                            log.add(String.format("[FAIL] %-10s %s", s.getName(), reason));
+                            log.add(String.format("  [FAIL] %-10s %s", s.getName(), reason));
                             continue;
                         }
 
                         Room assignedRoom = findRoom(s, fixedSlot);
                         if (assignedRoom != null) {
                             s.assign(fixedSlot, assignedRoom);
-                            log.add(String.format("[OK]   %-10s -> %s, Room %s (fixed by request)",
+                            log.add(String.format("  [OK]   %-10s -> %s, Room %s (fixed by request)",
                                     s.getName(), fixedSlot, assignedRoom.getRoomId()));
                             recordSoftWarnings(s, fixedSlot, assignedRoom);
                         } else {
@@ -70,7 +72,7 @@ public class Scheduler {
                                     ? ProblemType.NO_ROOM
                                     : ProblemType.CONSTRAINT;
                             s.markUnscheduled(problemType, reason);
-                            log.add(String.format("[FAIL] %-10s %s", s.getName(), reason));
+                            log.add(String.format("  [FAIL] %-10s %s", s.getName(), reason));
                         }
                     }
                 }
@@ -141,7 +143,7 @@ public class Scheduler {
                 String reason = "SPECIFIC_ROOM " + mandatorySpecificRoom.getRoomId()
                         + ": requested room does not satisfy room type or capacity";
                 s.markUnscheduled(ProblemType.CONSTRAINT, reason);
-                log.add(String.format("[FAIL] %-10s %s", s.getName(), reason));
+                log.add(String.format("  [FAIL] %-10s %s", s.getName(), reason));
                 return false;
             }
         } else if (!hasSuitableRoom(s)) {
@@ -150,7 +152,7 @@ public class Scheduler {
                     : "classroom";
             String reason = "HC-05: no " + kind + " with capacity >= " + s.getCourse().getStudents();
             s.markUnscheduled(ProblemType.NO_ROOM, reason);
-            log.add(String.format("[FAIL] %-10s %s", s.getName(), reason));
+            log.add(String.format("  [FAIL] %-10s %s", s.getName(), reason));
             return false;
         }
 
@@ -164,12 +166,17 @@ public class Scheduler {
             if (assignedRoom != null) {
                 totalRejected += lastRejectedCount;
                 s.assign(candidateSlot, assignedRoom);
-                String suffix = (totalRejected > 0)
-                        ? " (after " + totalRejected + " rejected attempt"
-                                + (totalRejected == 1 ? "" : "s") + ")"
-                        : "";
-                log.add(String.format("[OK]   %-10s -> %s, Room %s%s",
-                        s.getName(), candidateSlot, assignedRoom.getRoomId(), suffix));
+                StringBuilder note = new StringBuilder();
+                if (mandatorySpecificRoom != null) {
+                    note.append(" (special request: must use ")
+                            .append(mandatorySpecificRoom.getRoomId()).append(")");
+                }
+                if (totalRejected > 0) {
+                    note.append(" (after ").append(totalRejected).append(" rejected attempt")
+                            .append(totalRejected == 1 ? "" : "s").append(")");
+                }
+                log.add(String.format("  [OK]   %-10s -> %s, Room %s%s",
+                        s.getName(), candidateSlot, assignedRoom.getRoomId(), note.toString()));
                 recordSoftWarnings(s, candidateSlot, assignedRoom);
                 return true;
             }
@@ -186,17 +193,17 @@ public class Scheduler {
             String reason = "SPECIFIC_ROOM " + mandatorySpecificRoom.getRoomId()
                     + ": room busy or unavailable in all free slots";
             s.markUnscheduled(ProblemType.CONSTRAINT, reason);
-            log.add(String.format("[FAIL] %-10s %s", s.getName(), reason));
+            log.add(String.format("  [FAIL] %-10s %s", s.getName(), reason));
         } else if (allFailuresRoomOnly) {
             String reason = "HC-02/HC-09: all suitable rooms are busy or unavailable in all free slots";
             s.markUnscheduled(ProblemType.NO_ROOM, reason);
-            log.add(String.format("[FAIL] %-10s %s", s.getName(), reason));
+            log.add(String.format("  [FAIL] %-10s %s", s.getName(), reason));
         } else {
             String reason = (lastReason != null)
                     ? lastReason
                     : "HC-01/HC-03: no conflict-free time slot available";
             s.markUnscheduled(ProblemType.CONSTRAINT, reason);
-            log.add(String.format("[FAIL] %-10s %s", s.getName(), reason));
+            log.add(String.format("  [FAIL] %-10s %s", s.getName(), reason));
         }
         return false;
     }
@@ -209,7 +216,7 @@ public class Scheduler {
         }
         for (String w : softWarnings) {
             timetable.addWarning(w);
-            log.add(String.format("[WARN] %-10s %s", s.getName(), w));
+            log.add(String.format("  [WARN] %-10s %s", s.getName(), w));
         }
     }
 

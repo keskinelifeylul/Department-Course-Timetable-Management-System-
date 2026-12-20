@@ -168,7 +168,7 @@ public class ConsoleMenu {
         scheduler.generateTimetable();
 
         for (String line : scheduler.getLog()) {
-            System.out.println("  " + line);
+            System.out.println(line);
         }
 
         int total = timetable.getSessions().size();
@@ -325,82 +325,96 @@ public class ConsoleMenu {
             System.out.println("  " + room);
         }
 
-        System.out.print("Enter new day (Mon, Tue, Wed, Thu, Fri): ");
-        if (!scanner.hasNextLine()) {
-            return;
-        }
-        String dayInput = scanner.nextLine().trim();
-        int dayIdx = parseDayInput(dayInput);
-        if (dayIdx < 0) {
-            System.out.println("Invalid day \"" + dayInput + "\". Please enter Mon, Tue, Wed, Thu, or Fri.");
-            waitForEnter();
-            return;
-        }
-
-        System.out.print("Enter start hour (9-16): ");
-        if (!scanner.hasNextLine()) {
-            return;
-        }
-        String hourInput = scanner.nextLine().trim();
-        int startHour = parseHourInput(hourInput);
-        if (startHour < 0) {
-            System.out.println("Invalid start hour \"" + hourInput + "\". Please enter a whole number (e.g. 9 or 13).");
-            waitForEnter();
-            return;
-        }
-
-        System.out.print("Enter room ID: ");
-        if (!scanner.hasNextLine()) {
-            return;
-        }
-        String roomInput = scanner.nextLine().trim();
-        Room targetRoom = findRoomIgnoreCase(roomInput);
-        if (targetRoom == null) {
-            System.out.println("Room \"" + roomInput + "\" not found.");
-            waitForEnter();
-            return;
-        }
-
-        TimeSlot newSlot = new TimeSlot(dayIdx, startHour, target.getHours());
-        ArrayList<String> hardViolations = checker.checkHard(target, newSlot, targetRoom);
-        if (!hardViolations.isEmpty()) {
-            System.out.println();
-            System.out.println("Change rejected. Hard-constraint violation(s):");
-            for (String v : hardViolations) {
-                System.out.println("  [X] " + v);
-            }
-            waitForEnter();
-            return;
-        }
-
-        ArrayList<String> softWarnings = checker.checkSoft(target, newSlot);
-        String prefRoomWarning = checker.checkPreferredRoom(target, targetRoom);
-        if (prefRoomWarning != null) {
-            softWarnings.add(prefRoomWarning);
-        }
-
-        if (!softWarnings.isEmpty()) {
-            System.out.println();
-            System.out.println("Soft-constraint warning(s):");
-            for (String w : softWarnings) {
-                System.out.println("  [!] " + w);
-            }
-            System.out.print("Apply the change anyway? (y/n): ");
+        boolean trying = true;
+        while (trying) {
+            System.out.print("Enter new day (Mon, Tue, Wed, Thu, Fri): ");
             if (!scanner.hasNextLine()) {
                 return;
             }
-            String confirm = scanner.nextLine().trim();
-            if (!confirm.equalsIgnoreCase("y") && !confirm.equalsIgnoreCase("yes")) {
-                System.out.println("Change cancelled.");
-                waitForEnter();
+            String dayInput = scanner.nextLine().trim();
+            int dayIdx = parseDayInput(dayInput);
+            if (dayIdx < 0) {
+                System.out.println("Invalid day \"" + dayInput + "\". Please enter Mon, Tue, Wed, Thu, or Fri.");
+                trying = askTryAnother();
+                continue;
+            }
+
+            System.out.print("Enter start hour (9-16): ");
+            if (!scanner.hasNextLine()) {
                 return;
             }
-        }
+            String hourInput = scanner.nextLine().trim();
+            int startHour = parseHourInput(hourInput);
+            if (startHour < 0) {
+                System.out.println("Invalid start hour \"" + hourInput + "\". Please enter a whole number (e.g. 9 or 13).");
+                trying = askTryAnother();
+                continue;
+            }
 
-        target.assign(newSlot, targetRoom);
-        refreshTimetableWarnings(checker);
-        System.out.println("[OK] " + target.getName() + " assigned to " + newSlot + ", Room " + targetRoom.getRoomId());
+            System.out.print("Enter room ID: ");
+            if (!scanner.hasNextLine()) {
+                return;
+            }
+            String roomInput = scanner.nextLine().trim();
+            Room targetRoom = findRoomIgnoreCase(roomInput);
+            if (targetRoom == null) {
+                System.out.println("Room \"" + roomInput + "\" not found.");
+                trying = askTryAnother();
+                continue;
+            }
+
+            TimeSlot newSlot = new TimeSlot(dayIdx, startHour, target.getHours());
+            System.out.println();
+            System.out.println("Checking hard constraints...");
+            ArrayList<String> hardViolations = checker.checkHard(target, newSlot, targetRoom);
+            if (!hardViolations.isEmpty()) {
+                for (String v : hardViolations) {
+                    System.out.println("  [X] " + v);
+                }
+                System.out.println("Modification REJECTED. The current assignment is kept.");
+                trying = askTryAnother();
+                continue;
+            }
+
+            System.out.println("  [OK] All hard constraints satisfied.");
+            ArrayList<String> softWarnings = checker.checkSoft(target, newSlot);
+            String prefRoomWarning = checker.checkPreferredRoom(target, targetRoom);
+            if (prefRoomWarning != null) {
+                softWarnings.add(prefRoomWarning);
+            }
+
+            if (!softWarnings.isEmpty()) {
+                for (String w : softWarnings) {
+                    System.out.println("  [!] " + w);
+                }
+                System.out.print("Apply the change anyway? (y/n): ");
+                if (!scanner.hasNextLine()) {
+                    return;
+                }
+                String confirm = scanner.nextLine().trim();
+                if (!confirm.equalsIgnoreCase("y") && !confirm.equalsIgnoreCase("yes")) {
+                    System.out.println("Change cancelled.");
+                    trying = askTryAnother();
+                    continue;
+                }
+            }
+
+            target.assign(newSlot, targetRoom);
+            refreshTimetableWarnings(checker);
+            System.out.println("Assignment updated: " + target.getName() + " -> "
+                    + newSlot + ", " + targetRoom.getRoomId());
+            trying = false;
+        }
         waitForEnter();
+    }
+
+    private boolean askTryAnother() {
+        System.out.print("Try another option? (y/n): ");
+        if (!scanner.hasNextLine()) {
+            return false;
+        }
+        String answer = scanner.nextLine().trim();
+        return answer.equalsIgnoreCase("y") || answer.equalsIgnoreCase("yes");
     }
 
     private void refreshTimetableWarnings(ConstraintChecker checker) {

@@ -1,0 +1,6 @@
+# instructorId | name | unavailable periods | preferred time
+I01 | Dr. Kaya | Fri | NONE
+I02 | Dr. Demir | Mon 09-12; Fri | NONE
+I03 | Dr. Yildiz | Mon; Tue 09-12 | AFTERNOON
+I04 | Dr. Sahin | Fri | NONE
+I05 | Dr. Aksoy | Tue; Wed; Thu; Fri | MORNING
