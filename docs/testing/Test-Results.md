@@ -27,7 +27,7 @@ All actual results below were observed by executing the compiled Java applicatio
 | **TC-05** | `HC-05`, `FR-16`, `FR-20` | **Insufficient classroom/lab capacity:** In `data/`, `SENG101-L` (70 students) and `SENG201-L` (55 students) require a Laboratory, while largest lab `B202` holds 50. | Both sessions are detected early by `hasSuitableRoom()`, left unscheduled, and marked `NO ROOM` with `HC-05` reason. | Generation log: `[FAIL] SENG101-L HC-05: no laboratory with capacity >= 70` and `[FAIL] SENG201-L HC-05: no laboratory with capacity >= 55`. Listed as `NO ROOM` in Option `5`. | **Pass** |
 | **TC-06** | `HC-07`, `FR-03`, `FR-05` | **Unavailable instructor:** In `data/`, Dr. Demir is unavailable `Mon 09-12` (and `Fri` via `UNAVAILABLE_DAY`), and Dr. Sahin is unavailable `Fri`. | `SENG201-T` skips `Mon 09-12` and is placed at `Mon 12:00-15:00`; `SENG305-T` (fixed `Fri 09-12`) is rejected with `HC-07`. | `SENG201-T -> Mon 12:00-15:00, Room A101 (after 3 rejected attempts)`; `SENG305-T` failed with `HC-07 Instructor availability: Dr. Sahin is unavailable on Friday`. | **Pass** |
 | **TC-07** | `HC-08`, `FR-14` | **Fixed-time course requirement:** `SENG301-T` fixed `Wed 13-16` (`MANDATORY`); `SENG305-T` fixed `Fri 09-12` (`MANDATORY`, conflicting with `HC-07`). | `SENG301-T` is processed first and placed at `Wed 13:00-16:00` in `A101` (cap 80 >= 45); `SENG305-T` is NOT moved and is reported as `CONSTRAINT`. | Step 1/2: `[OK] SENG301-T -> Wed 13:00-16:00, Room A101 (fixed by request)`; `[FAIL] SENG305-T Fixed time Fri 09:00-12:00 violates HC-07 Instructor availability: Dr. Sahin is unavailable on Friday`. | **Pass** |
-| **TC-08** | `SC-01`, `FR-10`, `FR-17` | **Laboratory scheduling preference (`SC-01` & `LAB_BEFORE_THEORY`):** (a) `SENG401-L` placed after `SENG401-T` automatically; (b) `SENG203` has `LAB_BEFORE_THEORY` so `SENG203-L` (`Mon 15-17`) before `SENG203-T` (`Tue 09-12`) produces no `SC-01` warning; (c) moving `SENG401-T` to `Mon 14:00` (after `SENG401-L` `Mon 11-13`) triggers `SC-01`. | Auto-scheduler places `SENG401-L` after `SENG401-T` with 0 warnings, respects `LAB_BEFORE_THEORY` for `SENG203`, and warns `[!] SC-01` when `SENG401-T` is manually moved after `SENG401-L`. | `SENG401-T -> Mon 09:00-11:00`, `SENG401-L -> Mon 11:00-13:00` (0 warnings); `SENG203-L` had 0 `SC-01` warnings; moving `SENG401-T` to `Mon 14:00` displayed `[!] SC-01 SENG401-L is placed before SENG401-T (Mon 11:00-13:00 < Mon 14:00-16:00)`. | **Pass** |
+| **TC-08** | `SC-01`, `FR-10`, `FR-17` | **Laboratory scheduling preference (`SC-01` — day & time comparison + fallback warning):** *(Run 1 — defect found):* `data/constraints.txt` mistakenly contained `LAB_BEFORE_THEORY` for `SENG203`, so `SENG203-L` was placed `Mon 15:00-17:00` before `SENG203-T` (`Tue 09:00-12:00`) with 0 warnings. *(Fix):* Removed the erroneous `LAB_BEFORE_THEORY` exemption on `SENG203`. *(Run 2a — default `data/`):* Verify `SENG203-L` prefers a slot after `SENG203-T` (later day or same day `startHour >= theory.endHour`). *(Run 2b — fallback test):* Fix `SENG203-T` to `Tue 09-12` with Dr. Kaya unavailable `Wed–Fri` and `B202` unavailable `Tue 12-17` so only an earlier slot works. | (2a) `SENG203-L` is placed after `SENG203-T` (`Tue 12:00-14:00, B202`) with 0 warnings; (2b) When no post-theory slot works, scheduler falls back to `Mon 09:00-11:00` and logs `[WARN] SC-01`. | *(Run 1):* **Fail** (`SENG203-L` placed `Mon 15:00` before `Tue 09:00` with 0 warnings due to unintended `LAB_BEFORE_THEORY` line). *(Run 2a after fix):* `SENG203-T -> Tue 09:00-12:00, A102`; `SENG203-L -> Tue 12:00-14:00, B202` (0 warnings). *(Run 2b fallback):* `[OK] SENG203-L -> Mon 09:00-11:00, Room B202 (after 25 rejected attempts)` + `[WARN] SENG203-L SC-01 SENG203-L is placed before SENG203-T (Mon 09:00-11:00 < Tue 09:00-12:00)`. | **Fail → Fixed → Pass** |
 | **TC-09** | `FR-15`, `FR-18` | **Successful selection of an alternative room or time slot:** In `data/`, `SENG203-T` cannot use Monday morning/afternoon due to Dr. Kaya (`HC-01`) and Year 2 (`HC-03`) conflicts. | Scheduler rejects conflicting attempts, counts them, and selects an alternative valid slot (`Tue 09:00-12:00`) and smallest suitable room (`A102`, cap 40 >= 38). | Output: `[OK] SENG203-T -> Tue 09:00-12:00, Room A102 (after 12 rejected attempts)`. | **Pass** |
 | **TC-10** | `FR-16`, `FR-20` | **Unscheduled course session reporting (Screen 5):** Run Option `5` on `data/`. | Displays unscheduled sessions separated by `NO ROOM` (`SENG101-L`, `SENG201-L`) and `CONSTRAINT` (`SENG305-T`) with student counts, hours, and HC reasons, plus guidance notes and soft warnings. | Option `5` printed all 3 unscheduled sessions with exact columns (`#`, `Session`, `Year`, `Hours`, `Students`, `Problem type`, `Reason`), guidance for option 7 vs coordinator action, and `=== SOFT-CONSTRAINT WARNINGS ===`. | **Pass** |
 | **TC-11** | `FR-07`, `FR-24`, `FR-26` | **Classroom request email generation (Screen 7):** Run Option `7` on `data/`, select `1` (`SENG101-L`) and `2` (`SENG201-L`), confirm saving (`y`). | Lists only `NO ROOM` sessions (`SENG101-L`, `SENG201-L`), suggests a slot free for both year group and instructor, displays formal email draft, and writes `output/classroom_request_SENG101.txt` & `output/classroom_request_SENG201.txt`. | Suggested `Monday 12:00-14:00` for `SENG101-L` and `Tuesday 12:00-14:00` for `SENG201-L`; printed formal drafts and saved both files to `output/`. | **Pass** |
@@ -74,11 +74,25 @@ Step 2/2: Scheduling remaining sessions...
   [OK]   SENG201-T  -> Mon 12:00-15:00, Room A101 (after 3 rejected attempts)
   [FAIL] SENG201-L  HC-05: no laboratory with capacity >= 55
   [OK]   SENG203-T  -> Tue 09:00-12:00, Room A102 (after 12 rejected attempts)
-  [OK]   SENG203-L  -> Mon 15:00-17:00, Room B202 (after 6 rejected attempts)
+  [OK]   SENG203-L  -> Tue 12:00-14:00, Room B202
   [OK]   SENG401-T  -> Mon 09:00-11:00, Room A102
   [OK]   SENG401-L  -> Mon 11:00-13:00, Room B202 (special request: must use B202)
 --------------------------------------------------
 SUMMARY: Total sessions: 10 | Scheduled: 7 | Unscheduled: 3 | Warnings: 0
+--------------------------------------------------
+```
+
+### 2.1b SC-01 Automatic Fallback Warning (`TC-08`, Run 2b)
+
+```text
+=== AUTOMATIC TIMETABLE GENERATION ===
+Step 1/2: Processing fixed-time requests...
+  [OK]   SENG203-T  -> Tue 09:00-12:00, Room A102 (fixed by request)
+Step 2/2: Scheduling remaining sessions...
+  [OK]   SENG203-L  -> Mon 09:00-11:00, Room B202 (after 25 rejected attempts)
+  [WARN] SENG203-L  SC-01 SENG203-L is placed before SENG203-T (Mon 09:00-11:00 < Tue 09:00-12:00)
+--------------------------------------------------
+SUMMARY: Total sessions: 2 | Scheduled: 2 | Unscheduled: 0 | Warnings: 1
 --------------------------------------------------
 ```
 

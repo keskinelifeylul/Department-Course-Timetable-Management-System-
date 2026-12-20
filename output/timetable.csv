@@ -4,7 +4,7 @@ SENG101-L,SENG101,Introduction to Software Engineering,1,Dr. Kaya,LAB,2,70,UNSCH
 SENG201-T,SENG201,Object-Oriented Programming,2,Dr. Demir,THEORY,3,55,SCHEDULED,Mon,12:00,15:00,A101,,
 SENG201-L,SENG201,Object-Oriented Programming,2,Dr. Demir,LAB,2,55,UNSCHEDULED,,,,,NO ROOM,HC-05: no laboratory with capacity >= 55
 SENG203-T,SENG203,Data Structures,2,Dr. Kaya,THEORY,3,38,SCHEDULED,Tue,09:00,12:00,A102,,
-SENG203-L,SENG203,Data Structures,2,Dr. Kaya,LAB,2,38,SCHEDULED,Mon,15:00,17:00,B202,,
+SENG203-L,SENG203,Data Structures,2,Dr. Kaya,LAB,2,38,SCHEDULED,Tue,12:00,14:00,B202,,
 SENG301-T,SENG301,Software Architecture,3,Dr. Yildiz,THEORY,3,45,SCHEDULED,Wed,13:00,16:00,A101,,
 SENG305-T,SENG305,Software Testing,3,Dr. Sahin,THEORY,3,40,UNSCHEDULED,,,,,CONSTRAINT,Fixed time Fri 09:00-12:00 violates HC-07 Instructor availability: Dr. Sahin is unavailable on Friday
 SENG401-T,SENG401,Software Project Management,4,Dr. Aksoy,THEORY,2,30,SCHEDULED,Mon,09:00,11:00,A102,,

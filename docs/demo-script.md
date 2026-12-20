@@ -37,11 +37,11 @@ This exact command sequence demonstrates a **pure `HC-02` room conflict**, rejec
 | 6 | `Enter room ID:` | `A101` | `[X] HC-02 Room conflict: A101 is used by SENG301-T on Wed 13:00-16:00` → `Modification REJECTED. The current assignment is kept.` |
 | 7 | `Try another option? (y/n):` | `y` | Re-prompts for day/hour/room |
 | 8 | `Enter new day (Mon, Tue, Wed, Thu, Fri):` | `Tue` | — |
-| 9 | `Enter start hour (9-16):` | `12` | — |
-| 10 | `Enter room ID:` | `A101` | `[OK] All hard constraints satisfied.` → `Assignment updated: SENG201-T -> Tue 12:00-15:00, A101` |
+| 9 | `Enter start hour (9-16):` | `14` | — |
+| 10 | `Enter room ID:` | `A101` | `[OK] All hard constraints satisfied.` → `Assignment updated: SENG201-T -> Tue 14:00-17:00, A101` |
 | 11 | `Press Enter to return to the main menu...` | *(Enter)* | Returns to menu |
 | 12 | `Select an option:` | `3` | Prompts for year group |
-| 13 | `Enter year group (1-4):` | `2` | Displays updated Year 2 weekly grid with `SENG201-T A101` now on **Tuesday 12:00–15:00** |
+| 13 | `Enter year group (1-4):` | `2` | Displays updated Year 2 weekly grid with `SENG201-T A101` now on **Tuesday 14:00–17:00** |
 
 - **What to say:** Emphasize that Option `6` calls the **exact same** `ConstraintChecker.checkHard()` method used by the automatic scheduler.
 

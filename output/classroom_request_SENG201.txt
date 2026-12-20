@@ -9,7 +9,7 @@ Course: SENG201 - Object-Oriented Programming (Laboratory)
 Session: SENG201-L (2 hours)
 Number of Students: 55
 Required Room Type: Laboratory
-Preferred Time: Tuesday, 12:00-14:00
+Preferred Time: Monday, 15:00-17:00
 
 We kindly request your assistance in identifying an available room
 that meets these requirements.

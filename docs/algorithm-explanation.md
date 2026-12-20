@@ -58,7 +58,7 @@ Our algorithm is a **simple two-step greedy rule-based scheduler** (no backtrack
 | **5** | `SENG201-T` (Year 2, Dr. Demir) | 55 / 3h | Only `A101` fits. `Mon 09–12`, `10–13`, `11–14` fail (`HC-07` Dr. Demir unavail `Mon 09-12` + `A101` busy). `Mon 12–15` passes! | **[OK]** `Mon 12:00-15:00, A101` (3 rejected) |
 | **6** | `SENG201-L` (Year 2, Dr. Demir) | 55 / 2h | `hasSuitableRoom()` sees max lab 50 < 55. Exits immediately. | **[FAIL] NO ROOM** (`HC-05`) |
 | **7** | `SENG203-T` (Year 2, Dr. Kaya) | 38 / 3h | Rooms `A102` (40), `A101` (80). All Monday slots fail (`HC-01` Dr. Kaya busy 09–12; `HC-03` Year 2 busy 12–15). `Tue 09–12` in `A102` passes! | **[OK]** `Tue 09:00-12:00, A102` (12 rejected) |
-| **8** | `SENG203-L` (Year 2, Dr. Kaya) | 38 / 2h | Has `LAB_BEFORE_THEORY` (no `SC-01` penalty). Only `B202` (50) fits. `Mon 09–15` fail (`HC-01`/`HC-03`). `Mon 15–17` in `B202` passes with 0 gap! | **[OK]** `Mon 15:00-17:00, B202` (6 rejected) |
+| **8** | `SENG203-L` (Year 2, Dr. Kaya) | 38 / 2h | `SC-01` Tier 1 prefers slots after `SENG203-T` (`Tue 09–12`). First Tier 1 slot `Tue 12–14` in `B202` (50 >= 38) passes with 0 gap and 0 warnings! | **[OK]** `Tue 12:00-14:00, B202` |
 | **9** | `SENG401-T` (Year 4, Dr. Aksoy) | 30 / 2h | Dr. Aksoy prefers `MORNING` (Tier 1). `Mon 09–11` in smallest fitting classroom `A102` passes! | **[OK]** `Mon 09:00-11:00, A102` |
 | **10** | `SENG401-L` (Year 4, Dr. Aksoy) | 30 / 2h | Mandatory `SPECIFIC_ROOM B202`. Tier 1 tries `MORNING` slots after `SENG401-T` (`Mon 09–11`): `Mon 11–13` ends at `13:00` (still morning!) and passes! | **[OK]** `Mon 11:00-13:00, B202` |
 
