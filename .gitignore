@@ -1,4 +1,10 @@
+# Compiled Java classes (rebuilt with javac -d out src/*.java)
 *.class
 out/
+
+# Operating-system files
 desktop.ini
 Thumbs.db
+
+# NOTE: output/, data/ and docs/ are intentionally NOT ignored.
+# output/ holds the sample timetables and classroom request emails required for submission.
