@@ -113,4 +113,5 @@ Pass a data directory path as the first argument:
 
 ## Demo Video
 
-- **Demo video link (max 5 minutes):** *(Add public direct-viewing link or commit video file here before 27 December 2026 — verify the instructor can play it without requesting access.)*
+- **Demo Video (Google Drive):** [Watch Demo Video](https://drive.google.com/drive/folders/1P3_aCm9dW-Vf9KXuSmr7_06l-kO__-4C)
+- **Access Note:** Ensure Google Drive sharing permissions are set to **"Anyone with the link can view"** (*Bağlantıya sahip herkes görüntüleyebilir*) so the video can be played without requesting access.
